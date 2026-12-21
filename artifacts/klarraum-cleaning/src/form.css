@@ -1,0 +1,136 @@
+.form-check-group,
+.estimate-extras {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.form-check-group legend,
+.estimate-extras legend {
+  margin-bottom: 9px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.form-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.form-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 !important;
+  color: #56666b !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.4;
+}
+
+.form-check input {
+  flex: 0 0 16px;
+  width: 16px !important;
+  height: 16px;
+  margin: 0;
+  padding: 0 !important;
+  accent-color: var(--forest);
+}
+
+.estimate-extras {
+  display: grid;
+  gap: 9px;
+}
+
+.field-hint {
+  display: block;
+  color: #718078;
+  font-size: 10px;
+  margin-top: 7px;
+}
+
+.before-after-control {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.example-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.before-example-label {
+  color: #66737a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.example-control select {
+  min-height: 40px;
+  max-width: 230px;
+  border: 1px solid #d6e0da;
+  background: white;
+  color: var(--navy);
+  padding: 0 12px;
+  border-radius: 2px;
+}
+
+.review-link {
+  margin-top: 18px;
+}
+
+.lightbox-nav {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  background: #10243099;
+  color: white;
+  transform: translateY(-50%);
+}
+
+.lightbox-prev {
+  left: 22px;
+}
+
+.lightbox-next {
+  right: 22px;
+}
+
+.admin-message {
+  min-width: 160px;
+  max-width: 320px;
+  margin: 8px 0 0;
+  color: #66737a;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 700px) {
+  .form-check-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .example-control {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .lightbox-prev {
+    left: 8px;
+  }
+
+  .lightbox-next {
+    right: 8px;
+  }
+}

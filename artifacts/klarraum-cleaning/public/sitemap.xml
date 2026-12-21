@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://klarraum-berlin.de/</loc></url>
-  <url><loc>https://klarraum-berlin.de/leistungen/unterhaltsreinigung</loc></url>
-  <url><loc>https://klarraum-berlin.de/leistungen/buero-reinigung</loc></url>
-  <url><loc>https://klarraum-berlin.de/leistungen/glasreinigung</loc></url>
-  <url><loc>https://klarraum-berlin.de/leistungen/grundreinigung</loc></url>
-  <url><loc>https://klarraum-berlin.de/leistungen/bodenpflege</loc></url>
-  <url><loc>https://klarraum-berlin.de/leistungen/bauendreinigung</loc></url>
-  <url><loc>https://klarraum-berlin.de/leistungen/praxisreinigung</loc></url>
-  <url><loc>https://klarraum-berlin.de/leistungen/treppenhausreinigung</loc></url>
-  <url><loc>https://klarraum-berlin.de/impressum</loc></url>
-  <url><loc>https://klarraum-berlin.de/datenschutz</loc></url>
+  <url><loc>https://klarraum.example/</loc></url>
+  <url><loc>https://klarraum.example/leistungen/unterhaltsreinigung</loc></url>
+  <url><loc>https://klarraum.example/leistungen/buero-reinigung</loc></url>
+  <url><loc>https://klarraum.example/leistungen/glasreinigung</loc></url>
+  <url><loc>https://klarraum.example/leistungen/grundreinigung</loc></url>
+  <url><loc>https://klarraum.example/leistungen/hausmeisterservice</loc></url>
+  <url><loc>https://klarraum.example/leistungen/bauendreinigung</loc></url>
+  <url><loc>https://klarraum.example/leistungen/praxisreinigung</loc></url>
+  <url><loc>https://klarraum.example/leistungen/treppenhausreinigung</loc></url>
+  <url><loc>https://klarraum.example/impressum</loc></url>
+  <url><loc>https://klarraum.example/datenschutz</loc></url>
 </urlset>

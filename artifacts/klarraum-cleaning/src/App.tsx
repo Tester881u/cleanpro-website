@@ -5,72 +5,20 @@ import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import { Route, Switch, Link, useLocation, Router as WouterRouter } from 'wouter';
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, Building2, CalendarDays, Check, Clock3, DoorOpen, Droplets,
-  FileCheck2, HeartHandshake, Leaf, Menu, MessageCircle, MoveHorizontal, Phone, ShieldCheck,
-  Sparkles, SprayCan, Stethoscope, X, Users, Warehouse, GlassWater, Brush, MapPin, Mail, Plus, Minus, Send,
+  ArrowLeft, ArrowRight, ArrowUpRight, Check, Clock3, Droplets, FileCheck2, Mail, MapPin, Menu,
+  MessageCircle, Minus, MoveHorizontal, Phone, Plus, Send, Users, X,
 } from 'lucide-react';
 import { useCreateInquiry, useListInquiries, getListInquiriesQueryKey } from '@workspace/api-client-react';
 import type { Inquiry, InquiryInput } from '@workspace/api-client-react';
+import { BUSINESS, ADDITIONAL_SERVICES, BEFORE_AFTER_EXAMPLES, FAQ, PORTFOLIO, SERVICE_LIST, TRUST, VALUE_COMPARISON } from './config/site';
+import { ESTIMATE, euro } from './config/pricing';
+import './form.css';
 
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const stripBase = (path: string) => basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
-
-// Site content is intentionally centralized for straightforward editing.
-const BUSINESS = {
-  name: 'Klarraum Gebäudereinigung',
-  shortName: 'Klarraum',
-  city: 'Berlin', // Explicitly editable location placeholder.
-  areaLabel: 'Berlin und Umgebung',
-  address: 'Musterstraße 24, 10115 Berlin',
-  phoneDisplay: '+49 30 555 01 82',
-  phoneLink: '+49305550182',
-  whatsapp: '49305550182',
-  email: 'hallo@klarraum-berlin.de',
-  hours: 'Mo–Fr, 08:00–18:00 Uhr',
-  serviceAreas: ['Mitte', 'Charlottenburg', 'Kreuzberg', 'Friedrichshain', 'Prenzlauer Berg', 'Schöneberg', 'Neukölln', 'Wedding'],
-  company: 'Klarraum Gebäudereinigung',
-  contactNote: 'Berlin als Einsatzgebiet sowie Kontakt- und Standortangaben sind editierbare Demo-Platzhalter und vor Veröffentlichung zu ersetzen.',
-};
-const SERVICE_LIST = [
-  { slug: 'unterhaltsreinigung', title: 'Unterhaltsreinigung', short: 'Regelmäßige Pflege für Büros und Arbeitswelten.', detail: 'Saubere Arbeitsplätze, gepflegte Gemeinschaftsflächen und verlässliche Abläufe – abgestimmt auf Ihren Betrieb und Ihre Nutzungszeiten.', icon: SprayCan, image: '/images/office-care.jpg', bullets: ['Individuelle Reinigungspläne', 'Flexible Intervalle und Einsatzzeiten', 'Dokumentierte Leistungsübersicht'] },
-  { slug: 'buero-reinigung', title: 'Büroreinigung', short: 'Ein klarer Arbeitsplatz. Tag für Tag.', detail: 'Vom einzelnen Büro bis zur zusammenhängenden Fläche: Wir stimmen Umfang und Rhythmus direkt mit Ihrem Team ab.', icon: Building2, image: '/images/hero-office.jpg', bullets: ['Arbeitsplätze und Besprechungsräume', 'Küchen- und Sanitärbereiche', 'Diskrete Durchführung'] },
-  { slug: 'glasreinigung', title: 'Glas- & Fensterreinigung', short: 'Klare Sicht für Fenster und Glasflächen.', detail: 'Glasflächen, Trennwände und Eingangsbereiche werden materialgerecht gereinigt – mit einem sicheren Blick für Details.', icon: GlassWater, image: '/images/stairwell.jpg', bullets: ['Innen- und Außenverglasung', 'Glastrennwände und Eingänge', 'Termin nach Ihrem Bedarf'] },
-  { slug: 'grundreinigung', title: 'Grundreinigung', short: 'Gründlich bis in die Ecken und Kanten.', detail: 'Wenn eine Fläche einen frischen Start braucht, planen wir eine intensive Reinigung passend zu Material, Zustand und Nutzung.', icon: Sparkles, image: '/images/floor-care.jpg', bullets: ['Bedarfsgerechter Leistungsumfang', 'Geeignete Verfahren je Oberfläche', 'Vor-Ort-Besichtigung möglich'] },
-  { slug: 'bodenpflege', title: 'Bodenpflege', short: 'Schutz und Pflege für stark genutzte Böden.', detail: 'Bodenbeläge erhalten eine passende Pflege und Reinigung, die Alltagsspuren reduziert und den Werterhalt unterstützt.', icon: Brush, image: '/images/floor-care.jpg', bullets: ['Stein, PVC und textile Beläge', 'Maschinelle und manuelle Verfahren', 'Pflegeplan passend zur Nutzung'] },
-  { slug: 'bauendreinigung', title: 'Bau- & Endreinigung', short: 'Bezugsfertige Flächen nach Umbau und Ausbau.', detail: 'Nach Bauarbeiten beseitigen wir Staub, Rückstände und Schutzfolien und machen Räume bereit für die nächste Nutzung.', icon: Warehouse, image: '/images/stairwell.jpg', bullets: ['Baugrob- und Baufeinreinigung', 'Flächen und Oberflächen im Blick', 'Abstimmung mit Bauzeiten'] },
-  { slug: 'praxisreinigung', title: 'Praxisreinigung', short: 'Sorgfalt für sensible Räume und Abläufe.', detail: 'Reinigung von Praxis- und Behandlungsbereichen nach gemeinsam definierten Anforderungen und klar abgestimmten Routinen.', icon: Stethoscope, image: '/images/office-care.jpg', bullets: ['Abläufe passend zum Praxisbetrieb', 'Sorgfältige Bereichsplanung', 'Vertraulicher Umgang vor Ort'] },
-  { slug: 'treppenhausreinigung', title: 'Treppenhausreinigung', short: 'Gepflegte Eingänge, Etagen und Treppen.', detail: 'Ein sauberer erster Eindruck für Gebäude und Gemeinschaftsflächen – regelmäßig oder nach individuellem Anlass.', icon: DoorOpen, image: '/images/stairwell.jpg', bullets: ['Treppen, Handläufe und Eingänge', 'Abgestimmter Reinigungsrhythmus', 'Für Gewerbe und Verwaltung'] },
-];
-const TRUST = [
-  { icon: ShieldCheck, title: 'Persönliche Abstimmung', text: 'Abläufe passend zu Ihrem Objekt' },
-  { icon: CalendarDays, title: 'Planbare Einsätze', text: 'Zeiten nach Ihrem Betriebsalltag' },
-  { icon: Leaf, title: 'Bewusst reinigen', text: 'Material und Mittel im Blick' },
-  { icon: HeartHandshake, title: 'Fester Kontakt', text: 'Direkte Kommunikation statt Umwege' },
-];
-const PORTFOLIO = [
-  { title: 'Arbeitswelt mit Weitblick', category: 'Büro', image: '/images/hero-office.jpg', label: 'Büroreinigung' },
-  { title: 'Besprechungsraum, klar bereit', category: 'Büro', image: '/images/office-care.jpg', label: 'Unterhaltsreinigung' },
-  { title: 'Bodenpflege im Eingangsbereich', category: 'Boden', image: '/images/floor-care.jpg', label: 'Bodenpflege' },
-  { title: 'Ein ruhiger Weg nach oben', category: 'Gebäude', image: '/images/stairwell.jpg', label: 'Treppenhaus' },
-];
-const FAQ = [
-  ['Welche Objekte reinigen Sie?', 'Wir betreuen gewerblich genutzte Flächen wie Büros, Praxen, Treppenhäuser und weitere Arbeitsbereiche. Umfang und Rhythmus stimmen wir individuell mit Ihnen ab.'],
-  ['Wie wird ein Angebot erstellt?', 'Nach einem kurzen Gespräch klären wir Objekt, Fläche, Nutzungszeiten und gewünschte Leistungen. Bei Bedarf vereinbaren wir eine Besichtigung.'],
-  ['Kann die Reinigung außerhalb der Geschäftszeiten stattfinden?', 'Ja, mögliche Einsatzzeiten besprechen wir gemeinsam und richten sie soweit möglich an Ihrem Betrieb aus.'],
-  ['Wie flexibel sind die Reinigungsintervalle?', 'Ob regelmäßige Unterhaltsreinigung oder einmaliger Einsatz: Wir erstellen einen Vorschlag, der zum tatsächlichen Bedarf passt.'],
-  ['Welche Gebiete bedienen Sie?', `Der aktuelle Demo-Einsatzbereich ist ${BUSINESS.areaLabel}. Bitte fragen Sie Ihren konkreten Standort direkt an.`],
-  ['Sind die Preisangaben verbindlich?', 'Nein. Der Rechner liefert eine unverbindliche Orientierung anhand editierbarer Richtwerte. Ein verbindliches Angebot erstellen wir erst nach Abstimmung der Anforderungen.'],
-];
-const ESTIMATE = {
-  baseRate: 0.48,
-  frequencyFactors: { '1x wöchentlich': 1, '2x wöchentlich': 1.75, '3x wöchentlich': 2.45, '5x wöchentlich': 3.8 },
-  objectFactors: { Büro: 1, Praxis: 1.18, Gewerbefläche: 1.08, Treppenhaus: 0.72 },
-  minMonthly: 145,
-};
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
 function Brand({ light = false }: { light?: boolean }) {
   return <Link href="/" className="brand" data-testid="link-brand">
@@ -79,12 +27,25 @@ function Brand({ light = false }: { light?: boolean }) {
   </Link>;
 }
 
-function Meta({ title = 'Klarraum Gebäudereinigung | Klarer Raum für Berlin', description = 'Professionelle Gebäudereinigung für Unternehmen in Berlin. Persönlich abgestimmt, verlässlich geplant. Unverbindliches Angebot anfragen.' }: { title?: string; description?: string }) {
+function Meta({ title = `${BUSINESS.name} | Reinigungsfirma in ${BUSINESS.city}`, description = `Professionelle Gebäudereinigung für Unternehmen in ${BUSINESS.city}. Persönlich abgestimmt, verlässlich geplant. Unverbindliches Angebot anfragen.` }: { title?: string; description?: string }) {
   useEffect(() => {
     document.title = title;
     let desc = document.querySelector('meta[name="description"]');
     if (!desc) { desc = document.createElement('meta'); desc.setAttribute('name', 'description'); document.head.appendChild(desc); }
     desc.setAttribute('content', description);
+    const setMeta = (selector: string, key: string, value: string) => {
+      let tag = document.querySelector(selector);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(key, selector.match(new RegExp(`${key}="([^"]+)"`))?.[1] ?? '');
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute('content', value);
+    };
+    setMeta('meta[property="og:title"]', 'property', title);
+    setMeta('meta[property="og:description"]', 'property', description);
+    setMeta('meta[name="twitter:title"]', 'name', title);
+    setMeta('meta[name="twitter:description"]', 'name', description);
   }, [title, description]);
   return null;
 }
@@ -95,9 +56,8 @@ function Schema() {
     el.type = 'application/ld+json';
     el.id = 'klarraum-localbusiness';
     el.textContent = JSON.stringify({
-      '@context': 'https://schema.org', '@type': 'CleaningService', name: BUSINESS.name, description: 'Professionelle Gebäudereinigung für Unternehmen.', telephone: BUSINESS.phoneDisplay,
-      email: BUSINESS.email, address: { '@type': 'PostalAddress', streetAddress: BUSINESS.address, addressLocality: BUSINESS.city, addressCountry: 'DE' },
-      areaServed: BUSINESS.areaLabel, openingHours: 'Mo-Fr 08:00-18:00',
+      '@context': 'https://schema.org', '@type': 'CleaningService', name: BUSINESS.name, description: 'Professionelle Gebäudereinigung für Unternehmen.',
+      areaServed: `${BUSINESS.city}, Deutschland`,
     });
     document.head.appendChild(el);
     return () => el.remove();
@@ -113,7 +73,7 @@ function Header() {
     <header className="navbar"><div className="container nav-inner">
       <Brand />
       <nav className={`nav-links ${open ? 'open' : ''}`} aria-label="Hauptnavigation">
-        <a href="/#leistungen" onClick={close} data-testid="link-nav-services">Leistungen</a><a href="/#referenzen" onClick={close} data-testid="link-nav-projects">Einblicke</a><a href="/#unternehmen" onClick={close} data-testid="link-nav-about">Über uns</a><a href="/#faq" onClick={close} data-testid="link-nav-faq">FAQ</a>
+        <a href="/#leistungen" onClick={close} data-testid="link-nav-services">Leistungen</a><a href="/#referenzen" onClick={close} data-testid="link-nav-projects">Referenzen</a><a href="/#unternehmen" onClick={close} data-testid="link-nav-about">Über uns</a><a href="/#rechner" onClick={close} data-testid="link-nav-prices">Preise</a><a href="/#kontakt" onClick={close} data-testid="link-nav-contact-mobile">Kontakt</a>
       </nav>
       <div className="nav-actions"><a className="button" href="/#kontakt" data-testid="link-nav-contact">Angebot anfragen <ArrowUpRight size={15} /></a><button className="menu-toggle" aria-label={open ? 'Menü schließen' : 'Menü öffnen'} aria-expanded={open} onClick={() => setOpen(!open)} data-testid="button-menu"><Menu size={24} /></button></div>
     </div></header>
@@ -163,6 +123,7 @@ function LeadForm() {
       consent: true,
     };
     setMessage('');
+    setSubmitted(false);
     createInquiry.mutate({ data: input }, {
       onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListInquiriesQueryKey() }); setSubmitted(true); setMessage('Vielen Dank. Ihre Anfrage wurde übermittelt. Wir melden uns persönlich bei Ihnen.'); form.reset(); },
       onError: () => setMessage('Ihre Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es erneut oder rufen Sie uns an.'),
@@ -177,8 +138,9 @@ function LeadForm() {
     <div><label htmlFor="propertyType">Objektart *</label><select id="propertyType" name="propertyType" required defaultValue="" data-testid="select-property-type"><option value="" disabled>Bitte auswählen</option><option>Büro</option><option>Praxis</option><option>Gewerbefläche</option><option>Treppenhaus</option><option>Sonstiges</option></select></div>
     <div><label htmlFor="location">Standort / PLZ *</label><input id="location" name="location" required maxLength={200} placeholder="z. B. 10115 Berlin" data-testid="input-location" /></div>
     <div><label htmlFor="areaSqm">Fläche in m²</label><input id="areaSqm" name="areaSqm" type="number" min="1" max="1000000" inputMode="numeric" placeholder="z. B. 240" data-testid="input-area" /></div>
-    <div><label htmlFor="frequency">Häufigkeit *</label><select id="frequency" name="frequency" required defaultValue="" data-testid="select-frequency"><option value="" disabled>Bitte auswählen</option><option>Einmalig</option><option>1x wöchentlich</option><option>2x wöchentlich</option><option>3x wöchentlich</option><option>5x wöchentlich</option></select></div>
-    <div className="full"><label htmlFor="services">Gewünschte Leistungen</label><select id="services" name="services" defaultValue="Unterhaltsreinigung" data-testid="select-service"><option>Unterhaltsreinigung</option>{SERVICE_LIST.map(s => <option key={s.slug}>{s.title}</option>)}</select></div>
+    <div><label htmlFor="frequency">Häufigkeit *</label><select id="frequency" name="frequency" required defaultValue="" data-testid="select-frequency"><option value="" disabled>Bitte auswählen</option><option>Einmalig</option>{Object.keys(ESTIMATE.frequencyFactors).map(value => <option key={value}>{value}</option>)}</select></div>
+    <fieldset className="form-check-group full"><legend>Gewünschte Leistungen</legend><div className="form-check-grid">{SERVICE_LIST.map(service => <label className="form-check" key={service.slug}><input type="checkbox" name="services" value={service.title} data-testid={`checkbox-service-${service.slug}`} /><span>{service.title}</span></label>)}</div></fieldset>
+    <fieldset className="form-check-group full"><legend>Zusatzleistungen</legend><div className="form-check-grid">{ADDITIONAL_SERVICES.map((service, index) => <label className="form-check" key={service}><input type="checkbox" name="additionalServices" value={service} data-testid={`checkbox-extra-${index}`} /><span>{service}</span></label>)}</div></fieldset>
     <div className="full"><label htmlFor="message">Was sollten wir wissen?</label><textarea id="message" name="message" maxLength={5000} placeholder="Beschreiben Sie kurz Ihre Anforderungen." data-testid="input-message" /></div>
     <label className="checkbox-row full"><input name="consent" type="checkbox" required data-testid="checkbox-consent" /><span>Ich habe die <Link href="/datenschutz" style={{ textDecoration: 'underline' }}>Datenschutzhinweise</Link> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung dieser Anfrage einverstanden. *</span></label>
     {message && <div className="form-status" role="status" data-testid={submitted ? 'status-inquiry-success' : 'status-inquiry-error'} style={submitted ? undefined : { color: '#a33' }}>{message}</div>}
@@ -190,11 +152,14 @@ function EstimateCalculator() {
   const [area, setArea] = useState(260);
   const [frequency, setFrequency] = useState<keyof typeof ESTIMATE.frequencyFactors>('2x wöchentlich');
   const [type, setType] = useState('Büro');
-  const estimate = useMemo(() => Math.max(ESTIMATE.minMonthly, Math.round(area * ESTIMATE.baseRate * ESTIMATE.frequencyFactors[frequency] * ESTIMATE.objectFactors[type as keyof typeof ESTIMATE.objectFactors] / 5) * 5), [area, frequency, type]);
+  const [extras, setExtras] = useState<string[]>([]);
+  const extraTotal = extras.reduce((sum, extra) => sum + ESTIMATE.extraRatesPer100Sqm[extra as keyof typeof ESTIMATE.extraRatesPer100Sqm] * area / 100, 0);
+  const estimate = useMemo(() => Math.max(ESTIMATE.minMonthly, Math.round((area * ESTIMATE.baseRate * ESTIMATE.frequencyFactors[frequency] * ESTIMATE.objectFactors[type as keyof typeof ESTIMATE.objectFactors] + extraTotal) / 5) * 5), [area, frequency, type, extraTotal]);
   return <div className="estimate-card" data-testid="panel-estimate">
-    <div className="estimate-field"><label htmlFor="estimate-area">Reinigungsfläche · <span data-testid="text-estimate-area">{area} m²</span></label><input id="estimate-area" type="range" min="50" max="1500" step="10" value={area} onChange={e => setArea(Number(e.target.value))} data-testid="range-estimate-area" /></div>
+    <div className="estimate-field"><label htmlFor="estimate-area">Reinigungsfläche in m²</label><input id="estimate-area" type="number" min="1" max="1000000" step="10" value={area} onChange={e => setArea(Math.min(1000000, Math.max(1, Number(e.target.value) || 1)))} data-testid="input-estimate-area" /><span className="field-hint">Ändern Sie die Fläche für eine neue Orientierung.</span></div>
     <div className="estimate-field"><label htmlFor="estimate-frequency">Reinigungsrhythmus</label><select id="estimate-frequency" value={frequency} onChange={e => setFrequency(e.target.value as keyof typeof ESTIMATE.frequencyFactors)} data-testid="select-estimate-frequency">{Object.keys(ESTIMATE.frequencyFactors).map(f => <option key={f}>{f}</option>)}</select></div>
     <div className="estimate-field"><label htmlFor="estimate-type">Objektart</label><select id="estimate-type" value={type} onChange={e => setType(e.target.value)} data-testid="select-estimate-type">{Object.keys(ESTIMATE.objectFactors).map(f => <option key={f}>{f}</option>)}</select></div>
+    <fieldset className="estimate-extras"><legend>Zusatzleistungen</legend>{ADDITIONAL_SERVICES.map((service, index) => <label className="form-check" key={service}><input type="checkbox" checked={extras.includes(service)} onChange={event => setExtras(current => event.target.checked ? [...current, service] : current.filter(item => item !== service))} data-testid={`checkbox-estimate-extra-${index}`} /><span>{service}</span></label>)}</fieldset>
     <div className="estimate-result"><div><span>Unverbindliche Orientierung</span><strong data-testid="text-estimate-price">ca. {euro.format(estimate)} / Monat</strong></div><ArrowUpRight size={22} /></div>
     <p style={{ color: '#65736d', fontSize: 11, margin: '0 0 18px' }}>Richtwert, kein Angebot. Der Preis hängt von Umfang, Nutzung und gewünschter Leistung ab.</p><a className="button" href="/#kontakt" data-testid="link-estimate-contact">Angebot abstimmen <ArrowRight size={15} /></a>
   </div>;
@@ -202,12 +167,17 @@ function EstimateCalculator() {
 
 function BeforeAfter() {
   const [position, setPosition] = useState(52);
-  return <div className="slider-wrap" data-testid="slider-before-after">
-    <img className="slider-img slider-after" src="/images/hero-office.jpg" alt="Illustratives Beispiel einer gereinigten Bürofläche" />
-    <div className="slider-before-mask" style={{ width: `${position}%` }}><img src="/images/hero-office.jpg" alt="" /></div>
+  const [exampleIndex, setExampleIndex] = useState(0);
+  const example = BEFORE_AFTER_EXAMPLES[exampleIndex];
+  return <div className="before-after-control">
+    <div className="example-control"><label className="before-example-label" htmlFor="before-example">Beispiel auswählen</label><select id="before-example" value={exampleIndex} onChange={event => { setExampleIndex(Number(event.target.value)); setPosition(52); }} data-testid="select-before-after-example">{BEFORE_AFTER_EXAMPLES.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}</select></div>
+    <div className="slider-wrap" data-testid="slider-before-after">
+    <img className="slider-img slider-after" src={example.after} alt={`Illustratives Nachher-Beispiel: ${example.title}`} />
+    <div className="slider-before-mask" style={{ width: `${position}%` }}><img src={example.before} alt="" /></div>
     <span className="slider-label left">Vorher · Beispiel</span><span className="slider-label right">Nachher · Beispiel</span>
     <div className="slider-handle" style={{ left: `${position}%` }} aria-hidden="true"><MoveHorizontal size={19} /></div>
     <input className="range-accessible" aria-label="Vorher-Nachher-Bildvergleich verschieben" type="range" min="0" max="100" value={position} onChange={e => setPosition(Number(e.target.value))} data-testid="range-before-after" />
+    </div>
   </div>;
 }
 
@@ -216,17 +186,24 @@ function Portfolio() {
   const [active, setActive] = useState<(typeof PORTFOLIO)[number] | null>(null);
   useEffect(() => {
     if (!active) return;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setActive(null); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActive(null);
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        const currentIndex = items.findIndex(item => item.title === active.title);
+        const direction = event.key === 'ArrowRight' ? 1 : -1;
+        setActive(items[(currentIndex + direction + items.length) % items.length]);
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active]);
-  const filters = ['Alle', 'Büro', 'Boden', 'Gebäude'];
+  }, [active, filter]);
+  const filters = ['Alle', ...new Set(PORTFOLIO.map(item => item.category))];
   const items = filter === 'Alle' ? PORTFOLIO : PORTFOLIO.filter(x => x.category === filter);
   return <>
     <div className="filters" role="group" aria-label="Referenzen filtern">{filters.map(f => <button key={f} className={`filter-btn ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)} aria-pressed={filter === f} data-testid={`button-filter-${f.toLowerCase()}`}>{f}</button>)}</div>
     <div className="portfolio-grid">{items.map((item, i) => <button className="portfolio-card" key={item.title} onClick={() => setActive(item)} aria-label={`${item.title} vergrößern`} data-testid={`card-portfolio-${i}`}><img src={item.image} alt={item.title} /><span className="portfolio-caption"><span>{item.label} · Beispiel</span><strong>{item.title}</strong></span></button>)}</div>
     <span className="disclaimer">Illustrative Projektmotive – keine Kundennachweise.</span>
-    {active && <div className="lightbox" role="dialog" aria-modal="true" aria-label={active.title} onClick={() => setActive(null)} data-testid="dialog-portfolio-lightbox"><button className="lightbox-close" onClick={() => setActive(null)} aria-label="Schließen" data-testid="button-close-lightbox"><X size={28} /></button><img src={active.image} alt={active.title} onClick={e => e.stopPropagation()} /></div>}
+    {active && <div className="lightbox" role="dialog" aria-modal="true" aria-label={active.title} onClick={() => setActive(null)} data-testid="dialog-portfolio-lightbox"><button className="lightbox-close" onClick={() => setActive(null)} aria-label="Schließen" data-testid="button-close-lightbox"><X size={28} /></button><button className="lightbox-nav lightbox-prev" onClick={event => { event.stopPropagation(); const index = items.findIndex(item => item.title === active.title); setActive(items[(index - 1 + items.length) % items.length]); }} aria-label="Vorheriges Bild" data-testid="button-lightbox-previous"><ArrowLeft size={22} /></button><img src={active.image} alt={active.title} onClick={e => e.stopPropagation()} /><button className="lightbox-nav lightbox-next" onClick={event => { event.stopPropagation(); const index = items.findIndex(item => item.title === active.title); setActive(items[(index + 1) % items.length]); }} aria-label="Nächstes Bild" data-testid="button-lightbox-next"><ArrowRight size={22} /></button></div>}
   </>;
 }
 
@@ -238,13 +215,13 @@ function Faq() {
 function Home() {
   return <div className="site-shell"><Meta /><Schema /><Header />
     <main>
-      <section className="hero"><div className="container hero-grid"><div className="hero-copy"><span className="eyebrow">Gebäudereinigung · {BUSINESS.city}</span><h1>Klarer Raum.<br /><em>Klarer Kopf.</em></h1><p>Professionelle Reinigung für Arbeitswelten, in denen Menschen gern ankommen. Präzise geplant. Persönlich betreut.</p><div className="hero-ctas"><a className="button" href="/#kontakt" data-testid="link-hero-quote">Kostenloses Angebot anfragen <ArrowRight size={16} /></a><a className="button button-outline" href={`tel:${BUSINESS.phoneLink}`} data-testid="link-hero-call"><Phone size={15} /> Direkt anrufen</a></div><div className="hero-note"><i /> Für Büros, Praxen und Gewerbe in {BUSINESS.areaLabel}</div></div><div className="hero-visual"><img className="hero-image" src="/images/hero-office.jpg" alt="Heller Büroraum mit gepflegtem Steinboden in einer Berliner Gewerbeimmobilie" data-testid="img-hero" /><div className="hero-stamp"><strong>Ein klarer Anspruch. Für jeden Raum.</strong><span>Reinigung mit Überblick</span></div><span className="hero-index">01 — 08 / KLARRAUM</span></div></div></section>
+      <section className="hero"><div className="container hero-grid"><div className="hero-copy"><span className="eyebrow">Gebäudereinigung · {BUSINESS.city}</span><h1>Ihre zuverlässige<br /><em>Reinigungsfirma in {BUSINESS.city}.</em></h1><p>Professionelle Gebäudereinigung für Unternehmen, Büros, Praxen und Wohnanlagen. Zuverlässig, gründlich und individuell auf Ihre Anforderungen abgestimmt.</p><div className="hero-ctas"><a className="button" href="/#kontakt" data-testid="link-hero-quote">Kostenloses Angebot anfordern <ArrowRight size={16} /></a><a className="button button-outline" href="/#leistungen" data-testid="link-hero-services">Unsere Leistungen entdecken</a></div><div className="hero-note"><i /> Für Büros, Praxen und Gewerbe in {BUSINESS.areaLabel}</div></div><div className="hero-visual"><img className="hero-image" src="/images/hero-office.jpg" alt="Heller Büroraum mit gepflegtem Steinboden in einer Berliner Gewerbeimmobilie" data-testid="img-hero" /><div className="hero-stamp"><strong>Klarer Raum.<br />Klarer Kopf.</strong><span>Reinigung mit Überblick</span></div><span className="hero-index">01 — 08 / KLARRAUM</span></div></div></section>
       <section className="trust-strip" aria-label="Unser Anspruch"><div className="container trust-grid">{TRUST.map((item, i) => { const Icon = item.icon; return <div className="trust-item" key={item.title} data-testid={`trust-indicator-${i}`}><span className="trust-icon"><Icon size={18} /></span><div><strong>{item.title}</strong><span>{item.text}</span></div></div>; })}</div><div className="container" style={{ fontSize: 9, color: '#84928a', padding: '0 0 10px' }}>Editierbare Vertrauenshinweise – vor Veröffentlichung anhand der tatsächlichen Arbeitsweise bestätigen.</div></section>
       <section className="section service-section" id="leistungen"><div className="container"><div className="section-heading"><span className="eyebrow">Was wir übernehmen</span><h2>Die passende Pflege<br />für Ihren Betrieb.</h2><p>Ein verlässliches Ergebnis beginnt mit einem Plan, der zum Objekt passt. Gemeinsam definieren wir, was wirklich gebraucht wird.</p></div><div className="service-grid">{SERVICE_LIST.map((s, i) => { const Icon = s.icon; return <Link href={`/leistungen/${s.slug}`} className="service-card" key={s.slug} data-testid={`card-service-${s.slug}`}><span className="service-num">0{i + 1} / 08</span><Icon className="service-icon" size={25} strokeWidth={1.6} /><h3>{s.title}</h3><p>{s.short}</p><ArrowUpRight className="service-arrow" size={17} /></Link>; })}</div></div></section>
-      <section className="section split-section"><div className="container split-grid"><div className="section-heading"><span className="eyebrow" style={{ color: '#8fd0b2' }}>Der Unterschied liegt im Ablauf</span><h2>Weniger Aufwand.<br />Mehr Klarheit.</h2><p>Reinigung soll Ihren Alltag leichter machen. Deshalb setzen wir auf abgestimmte Leistung statt pauschaler Versprechen.</p></div><div className="compare-list">{[['Unklare Absprachen', 'Leistungsumfang und Zeiten gemeinsam festlegen'], ['Unpersönliche Übergaben', 'Ein direkter Kontakt für Ihr Objekt'], ['Unpassende Routinen', 'Intervalle nach Nutzung und tatsächlichem Bedarf']].map(([old, solution], i) => <div className="compare-row" key={old}><div><span className="compare-label">Oft erlebt</span><strong>{old}</strong><p>Wenn Details offenbleiben, wird es im Alltag kompliziert.</p></div><ArrowRight className="arrow" size={21} /><div><span className="compare-label">Klarraum-Ansatz</span><strong>{solution}</strong><p>Übersichtlich geplant und gemeinsam nachjustiert.</p></div></div>)}</div></div></section>
+      <section className="section split-section"><div className="container split-grid"><div className="section-heading"><span className="eyebrow" style={{ color: '#8fd0b2' }}>Der Unterschied liegt im Ablauf</span><h2>Weniger Aufwand.<br />Mehr Klarheit.</h2><p>Reinigung soll Ihren Alltag leichter machen. Deshalb setzen wir auf abgestimmte Leistung statt pauschaler Versprechen.</p></div><div className="compare-list">{VALUE_COMPARISON.map(([problem, solution]) => <div className="compare-row" key={problem}><div><span className="compare-label">Herausforderung</span><strong>{problem}</strong><p>Wenn Details offenbleiben, wird es im Alltag kompliziert.</p></div><ArrowRight className="arrow" size={21} /><div><span className="compare-label">Unser Ansatz</span><strong>{solution}</strong><p>Übersichtlich geplant und gemeinsam nachjustiert.</p></div></div>)}</div></div></section>
       <section className="section portfolio-section" id="referenzen"><div className="container"><div className="portfolio-top"><div className="section-heading"><span className="eyebrow">Einblicke</span><h2>Räume mit Ruhe<br />und Struktur.</h2><p>Ein Eindruck davon, wie gepflegte Arbeitsumgebungen wirken können.</p></div></div><Portfolio /></div></section>
       <section className="section before-section"><div className="container before-grid"><div className="before-copy"><span className="eyebrow">Im direkten Vergleich</span><h2>Der Blick fürs Detail macht den Unterschied.</h2><p>Bewegen Sie den Regler und entdecken Sie ein beispielhaftes Reinigungsergebnis. Das Motiv ist illustrativ und stellt keinen dokumentierten Kundenauftrag dar.</p><span className="disclaimer">Illustratives Vorher-Nachher-Beispiel</span></div><BeforeAfter /></div></section>
-      <section className="section reviews-section"><div className="container reviews-grid"><div className="section-heading"><span className="eyebrow">Was Zusammenarbeit bedeuten soll</span><h2>Gute Arbeit spricht für sich.</h2><p>Wir bauen Vertrauen im täglichen Miteinander auf – transparent, ansprechbar und ohne erfundene Versprechen.</p><span className="disclaimer">Kundenstimmen werden nach Freigabe ergänzt.</span></div><div className="review-note"><span className="review-mark">„</span><p>Hier ist Platz für eine echte Rückmeldung aus einer Zusammenarbeit – nach schriftlicher Freigabe durch die betreffende Person.</p><span>Rezensionsplatzhalter · keine Kundenbewertung</span></div></div></section>
+      <section className="section reviews-section"><div className="container reviews-grid"><div className="section-heading"><span className="eyebrow">Was Zusammenarbeit bedeuten soll</span><h2>Gute Arbeit spricht für sich.</h2><p>Wir bauen Vertrauen im täglichen Miteinander auf – transparent, ansprechbar und ohne erfundene Versprechen.</p><span className="disclaimer">Kundenstimmen und echte Bewertungen werden nach Freigabe ergänzt.</span>{BUSINESS.googleReviewsUrl ? <a className="button button-outline review-link" href={BUSINESS.googleReviewsUrl} target="_blank" rel="noreferrer" data-testid="link-google-reviews">Google-Bewertungen ansehen <ArrowUpRight size={15} /></a> : <span className="disclaimer">Google-Bewertungslink: vor Veröffentlichung in der Konfiguration ergänzen.</span>}</div><div className="review-note"><span className="review-mark">„</span><p>Hier ist Platz für eine echte Rückmeldung aus einer Zusammenarbeit – nach schriftlicher Freigabe durch die betreffende Person.</p><span>Rezensionsplatzhalter · keine Kundenbewertung · keine Bewertung abgegeben</span></div></div></section>
       <section className="section estimate-section" id="rechner"><div className="container estimate-grid"><div><span className="eyebrow" style={{ color: '#8fd0b2' }}>Erste Orientierung</span><h2>Was braucht Ihre Fläche?</h2><p>Ein paar Eckdaten genügen für einen unverbindlichen Richtwert. Für ein konkretes Angebot sprechen wir über die Anforderungen vor Ort.</p><div style={{ marginTop: 24, display: 'flex', gap: 11, alignItems: 'center', color: '#c0d0cd', fontSize: 12 }}><FileCheck2 size={18} /> Individuell statt von der Stange</div></div><EstimateCalculator /></div></section>
       <section className="section process-section"><div className="container"><div className="section-heading"><span className="eyebrow">So starten wir</span><h2>Drei Schritte zu mehr Klarheit.</h2><p>Direkt, übersichtlich und gemeinsam abgestimmt.</p></div><div className="process-grid">{[['01', 'Anforderungen verstehen', 'Wir klären Fläche, Nutzung, Zeiten und Ihre Prioritäten.'], ['02', 'Passenden Plan erstellen', 'Sie erhalten einen nachvollziehbaren Vorschlag und ein Angebot.'], ['03', 'Verlässlich umsetzen', 'Wir stimmen den Start ab und bleiben für Anpassungen erreichbar.']].map(([num, title, text]) => <article className="process-step" key={num}><span className="num">{num} / START</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
       <section className="section about-section" id="unternehmen"><div className="container about-grid"><img className="about-image" src="/images/stairwell.jpg" alt="Helles Treppenhaus einer Gewerbeimmobilie" data-testid="img-about" /><div className="about-copy"><span className="eyebrow">Über Klarraum</span><h2>Ein gutes Gefühl beginnt am Eingang.</h2><p>Klarraum steht für Gebäudereinigung mit persönlicher Abstimmung und einem Blick für die Details. Wir wollen Arbeitsräume schaffen, in denen sich Teams und Gäste willkommen fühlen.</p><p>Als lokal ausgerichteter Dienstleister möchten wir nah an den Objekten und den Menschen arbeiten, die sie nutzen. Unser Anspruch: klare Absprachen und eine sorgfältige Umsetzung.</p><div className="team-placeholder"><Users size={18} style={{ verticalAlign: 'middle', marginRight: 9, color: 'var(--forest)' }} />Teamvorstellung und Unternehmensgeschichte folgen nach redaktioneller Freigabe.</div></div></div></section>
@@ -276,7 +253,7 @@ function AdminPage() {
     {isLoading && <div className="admin-state" aria-label="Anfragen werden geladen" data-testid="status-admin-loading"><div className="skeleton" /><div className="skeleton" style={{ marginTop: 14, width: '78%' }} /></div>}
     {isError && <div className="admin-state" role="alert" data-testid={unauthorized ? 'status-admin-unauthorized' : 'status-admin-error'}><strong>{unauthorized ? 'Zugriff nicht autorisiert' : 'Anfragen derzeit nicht verfügbar'}</strong><p>{unauthorized ? 'Bitte melden Sie sich mit einem berechtigten Administrationskonto an. Der Server schützt diese Übersicht.' : errorText}</p><div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}><button className="button" onClick={() => refetch()} data-testid="button-admin-retry">Erneut versuchen</button><button className="button button-outline" onClick={() => setLocation('/sign-in')} data-testid="button-admin-sign-in">Mit Clerk anmelden</button></div></div>}
     {!isLoading && !isError && inquiries?.length === 0 && <div className="admin-state" data-testid="status-admin-empty"><strong>Noch keine Anfragen</strong><p>Neue Formularanfragen erscheinen hier, sobald sie eingehen.</p></div>}
-    {!isLoading && !isError && !!inquiries?.length && <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Kontakt</th><th>Unternehmen</th><th>Objekt & Standort</th><th>Fläche</th><th>Rhythmus</th><th>Eingegangen</th></tr></thead><tbody>{inquiries.map((item, i) => <tr key={item.id} data-testid={`row-inquiry-${item.id}`}><td><strong>{item.firstName} {item.lastName}</strong><br /><a href={`mailto:${item.email}`}>{item.email}</a>{item.phone && <><br /><a href={`tel:${item.phone}`}>{item.phone}</a></>}</td><td>{item.company || '—'}</td><td>{item.propertyType}<br />{item.location}</td><td>{item.areaSqm ? `${item.areaSqm} m²` : '—'}</td><td>{item.frequency}</td><td>{new Date(item.createdAt).toLocaleDateString('de-DE')}</td></tr>)}</tbody></table></div>}
+    {!isLoading && !isError && !!inquiries?.length && <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Kontakt</th><th>Unternehmen</th><th>Objekt & Standort</th><th>Fläche</th><th>Rhythmus</th><th>Leistungen & Nachricht</th><th>Eingegangen</th></tr></thead><tbody>{inquiries.map(item => <tr key={item.id} data-testid={`row-inquiry-${item.id}`}><td><strong>{item.firstName} {item.lastName}</strong><br /><a href={`mailto:${item.email}`}>{item.email}</a>{item.phone && <><br /><a href={`tel:${item.phone}`}>{item.phone}</a></>}</td><td>{item.company || '—'}</td><td>{item.propertyType}<br />{item.location}</td><td>{item.areaSqm ? `${item.areaSqm} m²` : '—'}</td><td>{item.frequency}</td><td>{item.services.length ? item.services.join(', ') : 'Keine angegeben'}{item.message && <p className="admin-message">{item.message}</p>}</td><td>{new Date(item.createdAt).toLocaleString('de-DE')}</td></tr>)}</tbody></table></div>}
   </main></div>;
 }
 

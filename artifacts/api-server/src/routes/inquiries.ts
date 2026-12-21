@@ -7,6 +7,7 @@ import {
   ListInquiriesResponse,
 } from "@workspace/api-zod";
 import { db, inquiriesTable } from "@workspace/db";
+import { sendInquiryNotification } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -35,6 +36,20 @@ router.post("/inquiries", async (req, res): Promise<void> => {
       message: input.message ?? null,
     })
     .returning();
+
+  try {
+    const delivery = await sendInquiryNotification(inquiry);
+    if (delivery === "not_configured") {
+      req.log.warn(
+        "Enquiry saved, but email notifications are not configured",
+      );
+    }
+  } catch (error) {
+    req.log.warn(
+      { err: error },
+      "Enquiry saved, but email notification delivery failed",
+    );
+  }
 
   res.status(201).json(CreateInquiryResponse.parse(inquiry));
 });
