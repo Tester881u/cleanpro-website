@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://klarraum-berlin.de/sitemap.xml

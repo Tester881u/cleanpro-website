@@ -1,0 +1,150 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: inquiries
+    description: Cleaning service enquiries
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /inquiries:
+    post:
+      operationId: createInquiry
+      tags: [inquiries]
+      summary: Submit a cleaning service enquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InquiryInput"
+      responses:
+        "201":
+          description: Enquiry received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inquiry"
+        "400":
+          description: Invalid enquiry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    get:
+      operationId: listInquiries
+      tags: [inquiries]
+      summary: List enquiries for the administrator
+      responses:
+        "200":
+          description: Enquiries ordered newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Inquiry"
+        "401":
+          description: Sign in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Administrator access required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    InquiryInput:
+      type: object
+      properties:
+        firstName: { type: string, minLength: 1, maxLength: 100 }
+        lastName: { type: string, minLength: 1, maxLength: 100 }
+        company: { type: string, maxLength: 200 }
+        phone: { type: string, maxLength: 50 }
+        email: { type: string, format: email, maxLength: 254 }
+        propertyType: { type: string, minLength: 1, maxLength: 100 }
+        location: { type: string, minLength: 1, maxLength: 200 }
+        areaSqm: { type: integer, minimum: 1, maximum: 1000000 }
+        frequency: { type: string, minLength: 1, maxLength: 100 }
+        services:
+          type: array
+          items: { type: string, maxLength: 100 }
+          maxItems: 20
+        message: { type: string, maxLength: 5000 }
+        consent: { type: boolean, const: true }
+      required:
+        - firstName
+        - lastName
+        - email
+        - propertyType
+        - location
+        - frequency
+        - consent
+    Inquiry:
+      type: object
+      properties:
+        id: { type: integer }
+        firstName: { type: string }
+        lastName: { type: string }
+        company: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        email: { type: string }
+        propertyType: { type: string }
+        location: { type: string }
+        areaSqm: { type: ["integer", "null"] }
+        frequency: { type: string }
+        services:
+          type: array
+          items: { type: string }
+        message: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required:
+        - id
+        - firstName
+        - lastName
+        - company
+        - phone
+        - email
+        - propertyType
+        - location
+        - areaSqm
+        - frequency
+        - services
+        - message
+        - createdAt
+    ApiError:
+      type: object
+      properties:
+        error: { type: string }
+      required: [error]
+

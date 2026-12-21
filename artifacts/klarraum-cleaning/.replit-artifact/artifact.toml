@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Klarraum Gebäudereinigung"
+description = "A premium, responsive German commercial cleaning company website with service pages, an estimate calculator, interactive portfolio, and enquiry form."
+version = "1.0.0"
+id = "artifacts/klarraum-cleaning"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24800
+
+[services.development]
+run = "pnpm --filter @workspace/klarraum-cleaning run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/klarraum-cleaning", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/klarraum-cleaning/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24800"
+BASE_PATH = "/"
