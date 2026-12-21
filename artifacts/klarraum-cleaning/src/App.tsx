@@ -302,8 +302,20 @@ function ClerkRoutes() {
   >{routes}</ClerkProvider>;
 }
 
+function HashScroll() {
+  const [location] = useLocation();
+  useEffect(() => {
+    const targetId = window.location.hash.slice(1);
+    if (!targetId) return;
+    requestAnimationFrame(() =>
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'instant' }),
+    );
+  }, [location]);
+  return null;
+}
+
 function App() {
-  return <QueryClientProvider client={queryClient}><WouterRouter base={basePath}><ClerkRoutes /></WouterRouter></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><WouterRouter base={basePath}><HashScroll /><ClerkRoutes /></WouterRouter></QueryClientProvider>;
 }
 
 export default App;
