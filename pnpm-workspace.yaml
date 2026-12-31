@@ -70,16 +70,11 @@ autoInstallPeers: false
 
 # Keep both lists in sync for older pnpm 10 and pnpm 12.
 allowBuilds:
+  "@clerk/shared": true
   '@swc/core': true
   esbuild: true
   msw: true
   unrs-resolver: true
-
-onlyBuiltDependencies:
-  - '@swc/core'
-  - esbuild
-  - msw
-  - unrs-resolver
 
 overrides:
   "proxy-addr@^2": "^2.0.8"
